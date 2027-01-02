@@ -1,0 +1,13 @@
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    ports:
+      - '127.0.0.1:${JELLYFIN_E2E_PORT:-8096}:8096'
+    volumes:
+      - jellyfin-config:/config
+      - jellyfin-cache:/cache
+    restart: 'no'
+
+volumes:
+  jellyfin-config:
+  jellyfin-cache:

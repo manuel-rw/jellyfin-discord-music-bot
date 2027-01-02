@@ -111,3 +111,33 @@ suite is skipped with a warning, so normal CI runs are unaffected.
 > on a self-hosted/scheduled run, set `E2E_LISTENER_TOKEN`,
 > `E2E_DISCORD_GUILD_ID` and `E2E_DISCORD_VOICE_CHANNEL_ID` as repository
 > secrets (see `.github/workflows/e2e-tests.yml`).
+
+## Real Jellyfin end-to-end tests
+
+`test/jellyfin.e2e-spec.ts` exercises the production `JellyfinService` against a
+real Jellyfin server. It is skipped unless all three dedicated variables are
+set, so the ordinary Discord mock-server tests and CI do not make unexpected
+live requests:
+
+- `E2E_JELLYFIN_SERVER_ADDRESS`
+- `E2E_JELLYFIN_AUTHENTICATION_USERNAME`
+- `E2E_JELLYFIN_AUTHENTICATION_PASSWORD`
+
+A loopback-only container can be started with Docker Compose:
+
+```bash
+docker compose -f test/jellyfin.docker-compose.yml up -d
+```
+
+Complete Jellyfin's first-run setup at `http://127.0.0.1:8096`, then run:
+
+```bash
+E2E_JELLYFIN_SERVER_ADDRESS="http://127.0.0.1:8096" \
+E2E_JELLYFIN_AUTHENTICATION_USERNAME="..." \
+E2E_JELLYFIN_AUTHENTICATION_PASSWORD="..." \
+pnpm exec vitest --config ./vitest.e2e.config.ts --watch=false test/jellyfin.e2e-spec.ts
+```
+
+The Compose file publishes only to `127.0.0.1`; it does not expose Jellyfin on
+other interfaces. Stop the container with `docker compose -f
+test/jellyfin.docker-compose.yml down` when finished.

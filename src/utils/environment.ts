@@ -20,6 +20,8 @@ const embySchema = z.object({
 export const environmentVariablesSchema = z
   .object({
     DISCORD_CLIENT_TOKEN: z.string(),
+    SHARDS: z.string().optional(),
+    SHARD_COUNT: z.string().optional(),
     JELLYFIN_SERVER_ADDRESS: z.string().url().optional(),
     JELLYFIN_AUTHENTICATION_USERNAME: z.string().optional(),
     JELLYFIN_AUTHENTICATION_PASSWORD: z.string().optional(),
@@ -77,6 +79,6 @@ export const getEnvironmentVariables = () => {
 };
 
 export const defaultMemberPermissions: PermissionResolvable | undefined =
-  getEnvironmentVariables().ALLOW_EVERYONE_FOR_DEFAULT_PERMS
+  process.env.ALLOW_EVERYONE_FOR_DEFAULT_PERMS === 'true'
     ? 'ViewChannel'
     : undefined;

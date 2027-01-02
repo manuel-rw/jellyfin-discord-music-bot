@@ -28,6 +28,7 @@ import {
   AudioComparison,
 } from './helpers/e2e/audio-analysis';
 import { generateMelodySignal } from './helpers/e2e/audio-signal';
+import type { ReferenceSignal } from './helpers/e2e/audio-signal';
 import {
   e2eConfigError,
   isE2eConfigured,
@@ -39,20 +40,7 @@ const config = loadE2eConfig();
 const enabled = isE2eConfigured(config);
 
 // Three distinct melodies so each playlist track is individually attributable.
-const melodies = [
-  generateMelodySignal({
-    notes: [523.25, 659.25, 783.99, 880],
-    amplitude: 0.45,
-  }),
-  generateMelodySignal({
-    notes: [392, 523.25, 659.25, 783.99],
-    amplitude: 0.45,
-  }),
-  generateMelodySignal({
-    notes: [659.25, 783.99, 1046.5, 880],
-    amplitude: 0.45,
-  }),
-];
+let melodies: ReferenceSignal[] = [];
 const PLAY_TRACK_IDS = ['e2e-track-1', 'e2e-track-2', 'e2e-track-3'];
 
 const e2e = {
@@ -64,6 +52,21 @@ const e2e = {
 describe.runIf(enabled)('Discord bot e2e', () => {
   beforeAll(async () => {
     vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 });
+
+    melodies = [
+      generateMelodySignal({
+        notes: [523.25, 659.25, 783.99, 880],
+        amplitude: 0.45,
+      }),
+      generateMelodySignal({
+        notes: [392, 523.25, 659.25, 783.99],
+        amplitude: 0.45,
+      }),
+      generateMelodySignal({
+        notes: [659.25, 783.99, 1046.5, 880],
+        amplitude: 0.45,
+      }),
+    ];
 
     // Fail fast on credential/connectivity issues instead of a generic boot timeout.
     await preflightDiscordToken(
