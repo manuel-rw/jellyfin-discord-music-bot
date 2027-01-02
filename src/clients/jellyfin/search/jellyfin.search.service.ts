@@ -1,6 +1,7 @@
 import {
   BaseItemDto,
   BaseItemKind,
+  ItemSortBy,
   RemoteImageResult,
   SearchHint as JellyfinSearchHint,
   SortOrder,
@@ -114,12 +115,14 @@ export class JellyfinSearchService {
 
   async getAlbumItems(albumId: string): Promise<SearchItem[]> {
     const api = this.jellyfinService.getApi();
-    const searchApi = getSearchApi(api);
-    const axiosResponse = await searchApi.getSearchHints({
-      parentId: albumId,
+    const libraryApi = getLibraryApi(api);
+    const axiosResponse = await libraryApi.getItems({
       userId: this.jellyfinService.getUserId(),
-      mediaTypes: [BaseItemKind[BaseItemKind.Audio]],
-      searchTerm: '%',
+      parentId: albumId,
+      recursive: true,
+      includeItemTypes: [BaseItemKind[BaseItemKind.Audio]],
+      sortBy: [ItemSortBy.ParentIndexNumber, ItemSortBy.IndexNumber],
+      sortOrder: [SortOrder.Ascending, SortOrder.Ascending],
     });
 
     if (axiosResponse.status !== 200) {
@@ -129,15 +132,15 @@ export class JellyfinSearchService {
       return [];
     }
 
-    if (!axiosResponse.data.SearchHints) {
+    if (!axiosResponse.data.Items) {
       this.logger.error(
         'Received an unexpected empty list but expected a list of tracks of the album',
       );
       return [];
     }
 
-    return [...axiosResponse.data.SearchHints].map((hint) =>
-      SearchItem.constructFromHint(hint),
+    return [...axiosResponse.data.Items].map((item) =>
+      SearchItem.constructFromBaseItem(item),
     );
   }
 
