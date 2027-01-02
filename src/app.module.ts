@@ -1,7 +1,7 @@
 import { DiscordModule } from '@discord-nestjs/core';
 
 import { Logger, Module, OnModuleInit } from '@nestjs/common';
-import { ConfigModule } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { ScheduleModule } from '@nestjs/schedule';
 
@@ -16,15 +16,13 @@ import { PlaybackModule } from './playback/playback.module';
 import { UpdatesModule } from './updates/updates.module';
 import { WebModule } from './web/web.module';
 import { ShardingModule } from './sharding/sharding.module';
-import {
-  environmentVariablesSchema,
-  getEnvironmentVariables,
-} from './utils/environment';
+import { environmentVariablesSchema } from './utils/environment';
 import { fromZodError } from 'zod-validation-error';
 
 @Module({
   imports: [
     ConfigModule.forRoot({
+      isGlobal: true,
       validate(config) {
         const result = environmentVariablesSchema.safeParse(config);
         if (result.success) {
@@ -57,10 +55,10 @@ import { fromZodError } from 'zod-validation-error';
 export class AppModule implements OnModuleInit {
   private readonly logger = new Logger(AppModule.name);
 
-  onModuleInit() {
-    const variables = getEnvironmentVariables();
+  constructor(private readonly configService: ConfigService) {}
 
-    if (!variables.ALLOW_EVERYONE_FOR_DEFAULT_PERMS) {
+  onModuleInit() {
+    if (!this.configService.get<boolean>('ALLOW_EVERYONE_FOR_DEFAULT_PERMS')) {
       return;
     }
 

@@ -3,30 +3,39 @@ import {
   DiscordOptionsFactory,
 } from '@discord-nestjs/core';
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { GatewayIntentBits } from 'discord.js';
 
 @Injectable()
 export class DiscordConfigService implements DiscordOptionsFactory {
+  constructor(private readonly configService: ConfigService) {}
+
   createDiscordOptions(): DiscordModuleOption {
     // Get shard info from environment variables set by ShardingManager
     // (it sets SHARDS, not SHARD_ID, in the worker environment)
-    const shardId = process.env.SHARDS
-      ? parseInt(process.env.SHARDS)
-      : undefined;
-    const totalShards = process.env.SHARD_COUNT
-      ? parseInt(process.env.SHARD_COUNT)
-      : undefined;
+    const shardId = this.configService.get<string>('SHARDS');
+    const totalShards = this.configService.get<string>('SHARD_COUNT');
 
     // Configure sharding options for the Discord client
-    const shardOptions: Record<string, any> = {};
+    const shardOptions: Record<string, number> = {};
 
     if (shardId !== undefined && totalShards !== undefined) {
-      shardOptions.shards = shardId;
-      shardOptions.shardCount = totalShards;
+      const parsedShardId = Number(shardId);
+      const parsedTotalShards = Number(totalShards);
+
+      if (
+        Number.isInteger(parsedShardId) &&
+        parsedShardId >= 0 &&
+        Number.isInteger(parsedTotalShards) &&
+        parsedTotalShards > 0
+      ) {
+        shardOptions.shards = parsedShardId;
+        shardOptions.shardCount = parsedTotalShards;
+      }
     }
 
     return {
-      token: process.env.DISCORD_CLIENT_TOKEN ?? '',
+      token: this.configService.get<string>('DISCORD_CLIENT_TOKEN') ?? '',
       discordClientOptions: {
         intents: [
           GatewayIntentBits.Guilds,

@@ -1,11 +1,4 @@
-import { vi } from 'vitest';
-
-vi.stubEnv('DISCORD_CLIENT_TOKEN', 'token');
-vi.stubEnv('JELLYFIN_SERVER_ADDRESS', 'http://localhost:8096');
-vi.stubEnv('JELLYFIN_AUTHENTICATION_USERNAME', 'user');
-vi.stubEnv('JELLYFIN_AUTHENTICATION_PASSWORD', 'pass');
-
-const { environmentVariablesSchema } = await import('./environment');
+import { environmentVariablesSchema } from './environment';
 
 describe('environmentVariablesSchema', () => {
   const base = {

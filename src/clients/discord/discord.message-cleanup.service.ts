@@ -1,5 +1,6 @@
 import { InjectDiscordClient } from '@discord-nestjs/core';
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   Client,
   CommandInteraction,
@@ -7,14 +8,16 @@ import {
   InteractionResponse,
   Message,
 } from 'discord.js';
-import { getEnvironmentVariables } from '../../utils/environment';
 
 @Injectable()
 export class DiscordMessageCleanupService implements OnModuleDestroy {
   private readonly logger = new Logger(DiscordMessageCleanupService.name);
   private readonly pendingDeletions = new Set<NodeJS.Timeout>();
 
-  constructor(@InjectDiscordClient() private readonly client: Client) {}
+  constructor(
+    @InjectDiscordClient() private readonly client: Client,
+    private readonly configService: ConfigService,
+  ) {}
 
   onModuleDestroy() {
     for (const timer of this.pendingDeletions) {
@@ -36,7 +39,8 @@ export class DiscordMessageCleanupService implements OnModuleDestroy {
   ): void {
     const delayInSeconds =
       timeoutSeconds ??
-      getEnvironmentVariables().AUTO_DELETE_BOT_MESSAGES_SECONDS;
+      this.configService.get<number>('AUTO_DELETE_BOT_MESSAGES_SECONDS') ??
+      0;
 
     if (!Number.isFinite(delayInSeconds) || delayInSeconds <= 0) {
       return;
