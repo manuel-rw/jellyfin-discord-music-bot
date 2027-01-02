@@ -5,8 +5,7 @@ import {
   On,
 } from '@discord-nestjs/core';
 
-import { forwardRef, Inject, Injectable, Scope } from '@nestjs/common';
-import { Logger } from '@nestjs/common/services';
+import { forwardRef, Inject, Injectable, Logger, Scope } from '@nestjs/common';
 
 import {
   ButtonInteraction,

@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import {
   HealthIndicatorResult,
   HealthIndicatorService,
@@ -7,7 +7,9 @@ import { JellyfinService } from '../../clients/jellyfin/jellyfin.service';
 
 @Injectable()
 export class JellyfinHealthIndicator extends HealthIndicatorService {
-  constructor(private readonly jellyfinService: JellyfinService) {
+  constructor(
+    @Inject(JellyfinService) private readonly jellyfinService: JellyfinService,
+  ) {
     super();
   }
 
