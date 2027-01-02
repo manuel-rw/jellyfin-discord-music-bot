@@ -5045,7 +5045,7 @@ snapshots:
       '@jridgewell/trace-mapping': 0.3.31
       jest-worker: 27.5.1
       schema-utils: 4.5.0
-      terser: 5.51.2
+      terser: 5.51.4
       webpack: 5.112.0(@swc/core@1.16.22)(lightningcss@1.33.0)(postcss@8.5.35)
     optionalDependencies:
       '@swc/core': 1.16.22
@@ -5575,7 +5575,7 @@ snapshots:
       '@types/node': 26.6.5
       fsevents: 2.3.3
       napi-windows-process-start-time: 0.1.0
-      terser: 5.51.2
+      terser: 5.51.4
 
   vitest@4.1.12(@types/node@26.6.5)(@vitest/coverage-v8@4.1.12)(vite@8.4.6(@types/node@26.6.5)(terser@5.51.4)):
     dependencies:
