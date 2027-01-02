@@ -26,6 +26,29 @@ export class JellyfinService {
     this.logger.debug('Created Jellyfin Client and Api');
   }
 
+  private getServerAddress(): string {
+    return (
+      process.env.JELLYFIN_SERVER_ADDRESS ??
+      process.env.EMBY_SERVER_ADDRESS ??
+      ''
+    );
+  }
+
+  private getUsername(): string {
+    return (
+      process.env.JELLYFIN_AUTHENTICATION_USERNAME ??
+      process.env.EMBY_AUTHENTICATION_USERNAME ??
+      ''
+    );
+  }
+
+  private getPassword(): string | undefined {
+    return (
+      process.env.JELLYFIN_AUTHENTICATION_PASSWORD ??
+      process.env.EMBY_AUTHENTICATION_PASSWORD
+    );
+  }
+
   initializeClient() {
     this.jellyfin = new Jellyfin({
       clientInfo: {
@@ -38,9 +61,7 @@ export class JellyfinService {
       },
     });
 
-    this.api = this.jellyfin.createApi(
-      process.env.JELLYFIN_SERVER_ADDRESS ?? '',
-    );
+    this.api = this.jellyfin.createApi(this.getServerAddress());
   }
 
   authenticate() {
@@ -51,8 +72,8 @@ export class JellyfinService {
     getAuthenticationApi(api)
       .authenticateUserByName({
         authenticateUserByName: {
-          Username: process.env.JELLYFIN_AUTHENTICATION_USERNAME ?? '',
-          Pw: process.env.JELLYFIN_AUTHENTICATION_PASSWORD,
+          Username: this.getUsername(),
+          Pw: this.getPassword(),
         },
       })
       .then(async (response) => {
