@@ -1,8 +1,6 @@
 import { SlashCommandPipe } from '@discord-nestjs/common';
 import { Command, Handler, IA, InteractionEvent } from '@discord-nestjs/core';
-import { Logger } from '@nestjs/common';
-
-import { Injectable, UseGuards } from '@nestjs/common/decorators';
+import { Injectable, Logger, UseGuards } from '@nestjs/common';
 
 import { CommandInteraction } from 'discord.js';
 import { sleepAsync } from '../../utils/timeUtils';

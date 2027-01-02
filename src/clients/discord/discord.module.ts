@@ -1,6 +1,5 @@
 import { DiscordModule } from '@discord-nestjs/core';
-import { Module } from '@nestjs/common';
-import { OnModuleDestroy } from '@nestjs/common/interfaces/hooks';
+import { Module, OnModuleDestroy } from '@nestjs/common';
 
 import { JellyfinClientModule } from '../jellyfin/jellyfin.module';
 import { PlaybackModule } from '../../playback/playback.module';

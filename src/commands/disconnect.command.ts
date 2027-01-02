@@ -1,6 +1,6 @@
 import { Command, Handler, IA } from '@discord-nestjs/core';
 
-import { Injectable, UseGuards } from '@nestjs/common/decorators';
+import { Injectable, UseGuards } from '@nestjs/common';
 
 import { CommandInteraction } from 'discord.js';
 

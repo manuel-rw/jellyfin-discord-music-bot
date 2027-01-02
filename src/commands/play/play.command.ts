@@ -9,8 +9,7 @@ import {
 
 import { RemoteImageInfo } from '@jellyfin/sdk/lib/generated-client/models';
 
-import { Injectable, UseGuards } from '@nestjs/common';
-import { Logger } from '@nestjs/common/services';
+import { Injectable, Logger, UseGuards } from '@nestjs/common';
 
 import {
   CommandInteraction,
